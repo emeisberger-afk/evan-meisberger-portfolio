@@ -230,7 +230,22 @@ function media(p,index,featured){var media=el('button','media art-'+(index%2+1))
 function info(p,index,featured){var info=el('div',featured?'feature-info':'card-info');info.append(el('div','tagline',p.label));info.append(el(featured?'h3':'h2','',p.title));info.append(el('p','role',p.role));info.append(el('p','description',p.description));var action=p.type==='Audio'?'Play project  ↗':'View film  ↗';var button=el('button','text-link',p.url?action:'Explore project  ↗');button.type='button';button.onclick=function(){showProject(index)};info.append(button);return info}
 
 var activePage='home';
-function renderFeatured(){var list=$('home-featured');list.replaceChildren();if(!data.projects.length){list.append(el('p','empty','My next project is on the way.'));return}var p=data.projects[0];var feature=el('article','feature');feature.append(media(p,0,true),info(p,0,true));list.append(feature)}
+function renderFeatured(){
+  var list=$('home-featured');
+  list.replaceChildren();
+  if(!data.projects.length){
+    list.append(el('p','empty','My next project is on the way.'));
+    return;
+  }
+  var index=data.projects.findIndex(function(project){
+    return youtubeID(project.url)==='RJntPnSYPYQ';
+  });
+  if(index<0)index=0;
+  var project=data.projects[index];
+  var feature=el('article','feature');
+  feature.append(media(project,index,true),info(project,index,true));
+  list.append(feature);
+}
 function renderProjects(){var list=$('project-list');list.replaceChildren();var items=data.projects.map(function(p,i){return {p:p,i:i}}).filter(function(item){return currentFilter==='All'||item.p.type===currentFilter});text('work-count','/ '+String(data.projects.length).padStart(2,'0'));if(!items.length){list.append(el('p','empty','More work is on the way. Explore the other categories.'));return}var grid=el('div','project-grid');items.forEach(function(item){var article=el('article','project-card');article.append(media(item.p,item.i,false),info(item.p,item.i,false));grid.append(article)});list.append(grid)}
 document.querySelectorAll('[data-filter]').forEach(function(b){b.onclick=function(){currentFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(function(v){v.setAttribute('aria-pressed',String(v===b))});renderProjects()}});
 function renderPortrait(id,eager){var parent=$(id);parent.replaceChildren();var photo=safeURL(data.portrait,true);if(photo){var image=el('img');image.src=photo;image.alt=data.portraitAlt||'Portrait of '+data.name;image.loading=eager?'eager':'lazy';image.onerror=function(){portraitFallback(id)};parent.append(image)}else{portraitFallback(id)}}
